@@ -39,3 +39,116 @@ def generate_data(seed):
     sensor_b = rng.normal(loc=27.0, scale=4.5, size=200)
     timestamps = rng.uniform(low=0.0, high=10.0, size=200)
     return sensor_a, sensor_b, timestamps
+# Create plot_scatter(sensor_a, sensor_b, timestamps, ax) that draws
+# the scatter plot from the notebook onto the given Axes object.
+# NumPy-style docstring. Modifies ax in place, returns None.
+
+def plot_scatter(sensor_a, sensor_b, timestamps, ax):
+    """Draw a scatter plot of sensor readings vs time on the given Axes.
+
+    Parameters
+    ----------
+    sensor_a : numpy.ndarray
+        Temperature readings from sensor A, shape (200,).
+    sensor_b : numpy.ndarray
+        Temperature readings from sensor B, shape (200,).
+    timestamps : numpy.ndarray
+        Measurement timestamps in seconds, shape (200,).
+    ax : matplotlib.axes.Axes
+        Axes object to draw on.
+
+    Returns
+    -------
+    None
+    """
+    ax.scatter(timestamps, sensor_a, color='blue', alpha=0.6, label='Sensor A')
+    ax.scatter(timestamps, sensor_b, color='orange', alpha=0.6, label='Sensor B')
+    ax.set_xlabel('Time (s)')
+    ax.set_ylabel('Temperature (°C)')
+    ax.set_title('Sensor Temperature Readings vs Time')
+    ax.legend()
+
+
+# Overlaid histogram of Sensor A and Sensor B temperature distributions.
+# Use 30 bins, alpha=0.5. Add vertical dashed lines at each sensor mean.
+# NumPy-style docstring. Modifies ax in place, returns None.
+
+def plot_histogram(sensor_a, sensor_b, ax):
+    """Draw overlaid histograms of sensor temperature distributions.
+
+    Parameters
+    ----------
+    sensor_a : numpy.ndarray
+        Temperature readings from sensor A, shape (200,).
+    sensor_b : numpy.ndarray
+        Temperature readings from sensor B, shape (200,).
+    ax : matplotlib.axes.Axes
+        Axes object to draw on.
+
+    Returns
+    -------
+    None
+    """
+    ax.hist(sensor_a, bins=30, alpha=0.5, color='blue', label='Sensor A')
+    ax.hist(sensor_b, bins=30, alpha=0.5, color='orange', label='Sensor B')
+    ax.axvline(np.mean(sensor_a), color='blue', linestyle='--', label='Mean A')
+    ax.axvline(np.mean(sensor_b), color='orange', linestyle='--', label='Mean B')
+    ax.set_xlabel('Temperature (°C)')
+    ax.set_ylabel('Count')
+    ax.set_title('Temperature Distribution: Sensor A vs Sensor B')
+    ax.legend()
+
+
+# Side-by-side box plot comparing Sensor A and Sensor B.
+# Add horizontal dashed line at overall mean. NumPy-style docstring.
+# Modifies ax in place, returns None.
+
+def plot_boxplot(sensor_a, sensor_b, ax):
+    """Draw a side-by-side box plot of sensor temperature distributions.
+
+    Parameters
+    ----------
+    sensor_a : numpy.ndarray
+        Temperature readings from sensor A, shape (200,).
+    sensor_b : numpy.ndarray
+        Temperature readings from sensor B, shape (200,).
+    ax : matplotlib.axes.Axes
+        Axes object to draw on.
+
+    Returns
+    -------
+    None
+    """
+    ax.boxplot([sensor_a, sensor_b], tick_labels=['Sensor A', 'Sensor B'])
+    overall_mean = np.mean(np.concatenate([sensor_a, sensor_b]))
+    ax.axhline(overall_mean, color='red', linestyle='--',
+               label=f'Overall Mean: {overall_mean:.2f}°C')
+    ax.set_xlabel('Sensor')
+    ax.set_ylabel('Temperature (°C)')
+    ax.set_title('Sensor Temperature Distribution: Box Plot')
+    ax.legend()
+
+
+# Create main() that generates data, creates a 1x3 subplot figure,
+# calls each plot function, adjusts layout, and saves as sensor_analysis.png
+# at 150 DPI with tight bounding box.
+
+def main():
+    """Generate sensor data and save all three plots as sensor_analysis.png.
+
+    Returns
+    -------
+    None
+    """
+    sensor_a, sensor_b, timestamps = generate_data(seed=3820)
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+    plot_scatter(sensor_a, sensor_b, timestamps, axes[0])
+    plot_histogram(sensor_a, sensor_b, axes[1])
+    plot_boxplot(sensor_a, sensor_b, axes[2])
+    plt.tight_layout()
+    plt.savefig('sensor_analysis.png', dpi=150, bbox_inches='tight')
+    print("Saved sensor_analysis.png")
+
+
+if __name__ == '__main__':
+    main()
